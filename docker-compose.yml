@@ -25,7 +25,7 @@ services:
       - ./database/migrations:/migrations
     networks:
       - mindbox-net
-    # O segredo: ele conecta no DB e aplica os arquivos da pasta local /migrations
+    # ele conecta no DB e aplica os arquivos da pasta local /migrations
     command:
       - -path=/migrations/
       - -database
@@ -58,7 +58,9 @@ services:
       - mindbox-net
 
   caddy:
-    image: ghcr.io/caddy-dns/duckdns:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.caddy
     restart: unless-stopped
     ports:
       - "80:80"

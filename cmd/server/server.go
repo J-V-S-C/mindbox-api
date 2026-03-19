@@ -12,30 +12,31 @@ import (
 	"github.com/99designs/gqlgen/graphql/handler/transport"
 	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/J-V-S-C/MindBox/graph"
+	"github.com/J-V-S-C/MindBox/http/routes"
 	"github.com/J-V-S-C/MindBox/internal/database"
+	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
 	"github.com/vektah/gqlparser/v2/ast"
 )
 
-func corsMiddleware(next http.Handler) http.Handler {
-
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		origin := r.Header.Get("Origin")
+func ginCorsMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		origin := c.Request.Header.Get("Origin")
 
 		if strings.HasSuffix(origin, ".vercel.app") || origin == "http://localhost:3000" {
-			w.Header().Set("Access-Control-Allow-Origin", origin)
+			c.Writer.Header().Set("Access-Control-Allow-Origin", origin)
 		}
 
-		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+		c.Writer.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 
-		if r.Method == http.MethodOptions {
-			w.WriteHeader(http.StatusOK)
+		if c.Request.Method == http.MethodOptions {
+			c.AbortWithStatus(http.StatusOK)
 			return
 		}
 
-		next.ServeHTTP(w, r)
-	})
+		c.Next()
+	}
 }
 
 func main() {
@@ -69,12 +70,22 @@ func main() {
 		Cache: lru.New[string](100),
 	})
 
-	http.Handle("/", playground.Handler("GraphQL playground", "/query"))
-	http.Handle("/query", srv)
+	// Inicializa o Engine do Gin
+	r := gin.Default()
+	r.Use(ginCorsMiddleware())
+
+	// Registra rotas HTTP nativas REST no Gin (nossos usuários)
+	routes.RegisterUserRoutes(r, db)
+
+	// Wrappa os handlers do Gqlgen dentro do Gin
+	r.GET("/", gin.WrapH(playground.Handler("GraphQL playground", "/query")))
+	r.POST("/query", gin.WrapH(srv))
+	r.GET("/query", gin.WrapH(srv))
 
 	log.Printf("you should connect to http://localhost:%s/ for GraphQL playground", port)
-
-	log.Fatal(http.ListenAndServe(":"+port, corsMiddleware(http.DefaultServeMux)))
+	
+	// Roda o servidor na porta (ex: :8080 ou 3333)
+	log.Fatal(r.Run(":" + port))
 }
 
 func CheckError(err error) {

@@ -1,6 +1,7 @@
-mindboxapi.duckdns.org {
+mindbox-api.ns2.chickenkiller.com {
     tls {
-        dns duckdns fc074e71-c145-4489-8ea7-2a3d2257970f
+        on_demand
     }
+
     reverse_proxy api:${PORT}
 }

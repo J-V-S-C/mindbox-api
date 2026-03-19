@@ -1,0 +1,20 @@
+@baseUrl = http://localhost:3333
+
+### Criar Usuário (Register)
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "name": "João",
+  "email": "joao@example.com",
+  "password": "password123"
+}
+
+### Login
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "email": "joao@example.com",
+  "password": "password123"
+}
