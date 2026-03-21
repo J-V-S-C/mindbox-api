@@ -14,7 +14,11 @@ func RegisterUserRoutes(router *gin.Engine, db *sql.DB) {
 
 	userGroup := router.Group("/users")
 	{
+		userGroup.GET("", userController.GetAllUsers)
+		userGroup.GET("/:id", userController.GetUser)
 		userGroup.POST("/register", userController.CreateUser)
 		userGroup.POST("/login", userController.Login)
+		userGroup.PUT("/:id", userController.UpdateUser)
+		userGroup.DELETE("/:id", userController.DeleteUser)
 	}
 }

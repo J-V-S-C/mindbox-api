@@ -1,0 +1,28 @@
+services:
+  db-test:
+    image: postgres:alpine
+    container_name: mindbox-db-test
+    environment:
+      POSTGRES_USER: joao
+      POSTGRES_PASSWORD: "123456"
+      POSTGRES_DB: mindbox_test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U joao -d mindbox_test"]
+      interval: 1s
+      timeout: 15s
+      retries: 5
+    ports:
+      - "5433:5432" # porta diferente para não conflitar com o banco de produção
+
+  migrate-test:
+    image: migrate/migrate
+    volumes:
+      - ./database/migrations:/migrations
+    command:
+      - -path=/migrations/
+      - -database
+      - "postgres://joao:123456@db-test:5432/mindbox_test?sslmode=disable"
+      - up
+    depends_on:
+      db-test:
+        condition: service_healthy

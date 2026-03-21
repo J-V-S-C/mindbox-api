@@ -18,3 +18,22 @@ Content-Type: application/json
   "email": "joao@example.com",
   "password": "password123"
 }
+
+### Listar todos os Usuários
+GET {{baseUrl}}/users?limit=10&offset=0
+
+### Buscar Usuário por ID
+# Substitua o ID abaixo pelo ID retornado no cadastro
+GET {{baseUrl}}/users/71fac21e-a1be-4e09-abb1-524c55f9bde9
+
+### Atualizar Usuário
+PUT {{baseUrl}}/users/71fac21e-a1be-4e09-abb1-524c55f9bde9
+Content-Type: application/json
+
+{
+  "name": "João Atualizado",
+  "email": "joao.novo@example.com"
+}
+
+### Deletar Usuário
+DELETE {{baseUrl}}/users/71fac21e-a1be-4e09-abb1-524c55f9bde9

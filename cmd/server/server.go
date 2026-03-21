@@ -84,7 +84,6 @@ func main() {
 
 	log.Printf("you should connect to http://localhost:%s/ for GraphQL playground", port)
 	
-	// Roda o servidor na porta (ex: :8080 ou 3333)
 	log.Fatal(r.Run(":" + port))
 }
 

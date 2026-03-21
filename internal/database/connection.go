@@ -8,7 +8,7 @@ import (
 	"github.com/J-V-S-C/MindBox/internal/utils"
 )
 
-func Connect() *sql.DB{
+func Connect() *sql.DB {
 	cfg := config.New()
 	psqlconn := cfg.GetDSN()
 	checkError := utils.CheckError
@@ -20,5 +20,17 @@ func Connect() *sql.DB{
 	checkError(err)
 
 	fmt.Println("Connected!")
+	return db
+}
+
+// ConnectWithDSN opens a connection using an explicit DSN string.
+// Used by the test suite via TEST_DATABASE_URL so it never touches DB_* env vars.
+func ConnectWithDSN(dsn string) *sql.DB {
+	db, err := sql.Open("postgres", dsn)
+	utils.CheckError(err)
+
+	err = db.Ping()
+	utils.CheckError(err)
+
 	return db
 }
