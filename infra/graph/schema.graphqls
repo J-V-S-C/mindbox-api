@@ -2,6 +2,7 @@ scalar Time
 
 type Roadmap {
   id: ID!
+  userId: ID!
   name: String!
   description: String
   categories: [Category!]!

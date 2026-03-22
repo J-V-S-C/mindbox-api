@@ -1,50 +1,73 @@
 package e2e_test
 
 import (
-	"bytes"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/J-V-S-C/MindBox/infra/http/routes"
+	"github.com/J-V-S-C/MindBox/internal/database"
 	"github.com/J-V-S-C/MindBox/test/helpers"
+	"github.com/gin-gonic/gin"
 )
 
-func createRoadmapForCategory(t *testing.T) string {
-	t.Helper()
-	r := helpers.SetupTestRouter()
-	body := `{"query":"mutation { createRoadmap(input: {name: \"Roadmap para Category\"}) { id } }"}`
-	req, _ := http.NewRequest("POST", "/query", bytes.NewBufferString(body))
-	req.Header.Set("Content-Type", "application/json")
-	w := httptest.NewRecorder()
-	r.ServeHTTP(w, req)
+func TestE2E_GraphQLCategories(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	db := database.ConnectWithDSN(helpers.TestDSN())
+	defer db.Close()
+	
+	router := routes.SetupRouter(db)
+	userA := helpers.EnsureTestUser(db)
+	userB := helpers.EnsureSecondTestUser(db)
 
-	resp := w.Body.String()
-	start := strings.Index(resp, `"id":"`) + 6
-	end := strings.Index(resp[start:], `"`) + start
-	if start < 6 || end <= start {
-		t.Fatal("não foi possível extrair roadmapId: " + resp)
-	}
-	return resp[start:end]
-}
+	var roadmapID string
+	var categoryID string
 
-func TestE2E_GraphQL_CreateCategory(t *testing.T) {
-	roadmapID := createRoadmapForCategory(t)
+	t.Run("should setup a roadmap before testing categories", func(t *testing.T) {
+		req := helpers.GraphQLRequest{
+			UserID: userA,
+			Query:  `mutation { createRoadmap(input: {name: \"Roadmap para Category\"}) { id } }`,
+		}
+		w := helpers.GraphQLPost(t, router, req)
+		body := w.Body.String()
+		start := strings.Index(body, `"id":"`) + 6
+		if start < 6 {
+			t.Fatalf("failed to setup roadmap: %s", body)
+		}
+		end := strings.Index(body[start:], `"`) + start
+		roadmapID = body[start:end]
+	})
 
-	r := helpers.SetupTestRouter()
-	query := `{"query":"mutation { createCategory(input: {name: \"Go\", lifetime: \"30d\", roadmapId: \"` + roadmapID + `\"}) { id name } }"}`
-	req, _ := http.NewRequest("POST", "/query", bytes.NewBufferString(query))
-	req.Header.Set("Content-Type", "application/json")
-	w := httptest.NewRecorder()
-	r.ServeHTTP(w, req)
+	t.Run("should create a category", func(t *testing.T) {
+		req := helpers.GraphQLRequest{
+			UserID: userA,
+			Query:  `mutation { createCategory(input: {name: \"Go\", lifetime: \"30d\", roadmapId: \"` + roadmapID + `\"}) { id name } }`,
+		}
+		w := helpers.GraphQLPost(t, router, req)
 
-	if w.Code != http.StatusOK {
-		t.Fatalf("esperava 200, recebeu %d", w.Code)
-	}
-	if strings.Contains(w.Body.String(), "errors") {
-		t.Fatalf("GraphQL retornou erros: %s", w.Body.String())
-	}
-	if !strings.Contains(w.Body.String(), "Go") {
-		t.Fatalf("categoria não retornada: %s", w.Body.String())
-	}
+		if w.Code != http.StatusOK {
+			t.Fatalf("esperava 200, recebeu %d", w.Code)
+		}
+		body := w.Body.String()
+		if strings.Contains(body, "errors") || !strings.Contains(body, "Go") {
+			t.Fatalf("GraphQL Error or bad response: %s", body)
+		}
+
+		start := strings.Index(body, `"id":"`) + 6
+		end := strings.Index(body[start:], `"`) + start
+		categoryID = body[start:end]
+	})
+
+	t.Run("should block user B from accessing user A's category", func(t *testing.T) {
+		req := helpers.GraphQLRequest{
+			UserID: userB,
+			Query:  `query { category(id: \"` + categoryID + `\") { id name } }`,
+		}
+		w := helpers.GraphQLPost(t, router, req)
+
+		body := w.Body.String()
+		if !strings.Contains(body, "unauthorized") {
+			t.Fatalf("expected unauthorized error for User B accessing User A category, got %s", body)
+		}
+	})
 }

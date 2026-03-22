@@ -13,7 +13,7 @@ import (
 
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/99designs/gqlgen/graphql/introspection"
-	"github.com/J-V-S-C/MindBox/graph/model"
+	"github.com/J-V-S-C/MindBox/infra/graph/model"
 	gqlparser "github.com/vektah/gqlparser/v2"
 	"github.com/vektah/gqlparser/v2/ast"
 )
@@ -78,6 +78,7 @@ type ComplexityRoot struct {
 		Description func(childComplexity int) int
 		ID          func(childComplexity int) int
 		Name        func(childComplexity int) int
+		UserID      func(childComplexity int) int
 	}
 
 	Task struct {
@@ -413,6 +414,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Roadmap.Name(childComplexity), true
+	case "Roadmap.userId":
+		if e.ComplexityRoot.Roadmap.UserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Roadmap.UserID(childComplexity), true
 
 	case "Task.category":
 		if e.ComplexityRoot.Task.Category == nil {
@@ -571,7 +578,7 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 func (ec *executionContext) field_Mutation_createCategory_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNNewCategory2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐNewCategory)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNNewCategory2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐNewCategory)
 	if err != nil {
 		return nil, err
 	}
@@ -582,7 +589,7 @@ func (ec *executionContext) field_Mutation_createCategory_args(ctx context.Conte
 func (ec *executionContext) field_Mutation_createRoadmap_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNNewRoadmap2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐNewRoadmap)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNNewRoadmap2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐNewRoadmap)
 	if err != nil {
 		return nil, err
 	}
@@ -593,7 +600,7 @@ func (ec *executionContext) field_Mutation_createRoadmap_args(ctx context.Contex
 func (ec *executionContext) field_Mutation_createTask_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNNewTask2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐNewTask)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNNewTask2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐNewTask)
 	if err != nil {
 		return nil, err
 	}
@@ -653,7 +660,7 @@ func (ec *executionContext) field_Mutation_updateCategory_args(ctx context.Conte
 		return nil, err
 	}
 	args["id"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNNewCategory2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐNewCategory)
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNNewCategory2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐNewCategory)
 	if err != nil {
 		return nil, err
 	}
@@ -669,7 +676,7 @@ func (ec *executionContext) field_Mutation_updateRoadmap_args(ctx context.Contex
 		return nil, err
 	}
 	args["id"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNNewRoadmap2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐNewRoadmap)
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNNewRoadmap2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐNewRoadmap)
 	if err != nil {
 		return nil, err
 	}
@@ -685,7 +692,7 @@ func (ec *executionContext) field_Mutation_updateTask_args(ctx context.Context, 
 		return nil, err
 	}
 	args["id"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNNewTask2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐNewTask)
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNNewTask2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐNewTask)
 	if err != nil {
 		return nil, err
 	}
@@ -1016,7 +1023,7 @@ func (ec *executionContext) _Category_roadmap(ctx context.Context, field graphql
 			return ec.Resolvers.Category().Roadmap(ctx, obj)
 		},
 		nil,
-		ec.marshalNRoadmap2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐRoadmap,
+		ec.marshalNRoadmap2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐRoadmap,
 		true,
 		true,
 	)
@@ -1032,6 +1039,8 @@ func (ec *executionContext) fieldContext_Category_roadmap(_ context.Context, fie
 			switch field.Name {
 			case "id":
 				return ec.fieldContext_Roadmap_id(ctx, field)
+			case "userId":
+				return ec.fieldContext_Roadmap_userId(ctx, field)
 			case "name":
 				return ec.fieldContext_Roadmap_name(ctx, field)
 			case "description":
@@ -1055,7 +1064,7 @@ func (ec *executionContext) _Category_tasks(ctx context.Context, field graphql.C
 			return ec.Resolvers.Category().Tasks(ctx, obj)
 		},
 		nil,
-		ec.marshalNTask2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐTaskᚄ,
+		ec.marshalNTask2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐTaskᚄ,
 		true,
 		true,
 	)
@@ -1103,7 +1112,7 @@ func (ec *executionContext) _Mutation_createRoadmap(ctx context.Context, field g
 			return ec.Resolvers.Mutation().CreateRoadmap(ctx, fc.Args["input"].(model.NewRoadmap))
 		},
 		nil,
-		ec.marshalNRoadmap2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐRoadmap,
+		ec.marshalNRoadmap2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐRoadmap,
 		true,
 		true,
 	)
@@ -1119,6 +1128,8 @@ func (ec *executionContext) fieldContext_Mutation_createRoadmap(ctx context.Cont
 			switch field.Name {
 			case "id":
 				return ec.fieldContext_Roadmap_id(ctx, field)
+			case "userId":
+				return ec.fieldContext_Roadmap_userId(ctx, field)
 			case "name":
 				return ec.fieldContext_Roadmap_name(ctx, field)
 			case "description":
@@ -1154,7 +1165,7 @@ func (ec *executionContext) _Mutation_createCategory(ctx context.Context, field 
 			return ec.Resolvers.Mutation().CreateCategory(ctx, fc.Args["input"].(model.NewCategory))
 		},
 		nil,
-		ec.marshalNCategory2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐCategory,
+		ec.marshalNCategory2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐCategory,
 		true,
 		true,
 	)
@@ -1209,7 +1220,7 @@ func (ec *executionContext) _Mutation_createTask(ctx context.Context, field grap
 			return ec.Resolvers.Mutation().CreateTask(ctx, fc.Args["input"].(model.NewTask))
 		},
 		nil,
-		ec.marshalNTask2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐTask,
+		ec.marshalNTask2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐTask,
 		true,
 		true,
 	)
@@ -1268,7 +1279,7 @@ func (ec *executionContext) _Mutation_updateRoadmap(ctx context.Context, field g
 			return ec.Resolvers.Mutation().UpdateRoadmap(ctx, fc.Args["id"].(string), fc.Args["input"].(model.NewRoadmap))
 		},
 		nil,
-		ec.marshalNRoadmap2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐRoadmap,
+		ec.marshalNRoadmap2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐRoadmap,
 		true,
 		true,
 	)
@@ -1284,6 +1295,8 @@ func (ec *executionContext) fieldContext_Mutation_updateRoadmap(ctx context.Cont
 			switch field.Name {
 			case "id":
 				return ec.fieldContext_Roadmap_id(ctx, field)
+			case "userId":
+				return ec.fieldContext_Roadmap_userId(ctx, field)
 			case "name":
 				return ec.fieldContext_Roadmap_name(ctx, field)
 			case "description":
@@ -1319,7 +1332,7 @@ func (ec *executionContext) _Mutation_updateCategory(ctx context.Context, field 
 			return ec.Resolvers.Mutation().UpdateCategory(ctx, fc.Args["id"].(string), fc.Args["input"].(model.NewCategory))
 		},
 		nil,
-		ec.marshalNCategory2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐCategory,
+		ec.marshalNCategory2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐCategory,
 		true,
 		true,
 	)
@@ -1374,7 +1387,7 @@ func (ec *executionContext) _Mutation_updateTask(ctx context.Context, field grap
 			return ec.Resolvers.Mutation().UpdateTask(ctx, fc.Args["id"].(string), fc.Args["input"].(model.NewTask))
 		},
 		nil,
-		ec.marshalNTask2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐTask,
+		ec.marshalNTask2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐTask,
 		true,
 		true,
 	)
@@ -1433,7 +1446,7 @@ func (ec *executionContext) _Mutation_toggleTaskDone(ctx context.Context, field 
 			return ec.Resolvers.Mutation().ToggleTaskDone(ctx, fc.Args["id"].(string))
 		},
 		nil,
-		ec.marshalNTask2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐTask,
+		ec.marshalNTask2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐTask,
 		true,
 		true,
 	)
@@ -1615,7 +1628,7 @@ func (ec *executionContext) _Query_roadmap(ctx context.Context, field graphql.Co
 			return ec.Resolvers.Query().Roadmap(ctx, fc.Args["id"].(string))
 		},
 		nil,
-		ec.marshalORoadmap2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐRoadmap,
+		ec.marshalORoadmap2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐRoadmap,
 		true,
 		false,
 	)
@@ -1631,6 +1644,8 @@ func (ec *executionContext) fieldContext_Query_roadmap(ctx context.Context, fiel
 			switch field.Name {
 			case "id":
 				return ec.fieldContext_Roadmap_id(ctx, field)
+			case "userId":
+				return ec.fieldContext_Roadmap_userId(ctx, field)
 			case "name":
 				return ec.fieldContext_Roadmap_name(ctx, field)
 			case "description":
@@ -1666,7 +1681,7 @@ func (ec *executionContext) _Query_category(ctx context.Context, field graphql.C
 			return ec.Resolvers.Query().Category(ctx, fc.Args["id"].(string))
 		},
 		nil,
-		ec.marshalOCategory2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐCategory,
+		ec.marshalOCategory2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐCategory,
 		true,
 		false,
 	)
@@ -1721,7 +1736,7 @@ func (ec *executionContext) _Query_task(ctx context.Context, field graphql.Colle
 			return ec.Resolvers.Query().Task(ctx, fc.Args["id"].(string))
 		},
 		nil,
-		ec.marshalOTask2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐTask,
+		ec.marshalOTask2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐTask,
 		true,
 		false,
 	)
@@ -1780,7 +1795,7 @@ func (ec *executionContext) _Query_roadmaps(ctx context.Context, field graphql.C
 			return ec.Resolvers.Query().Roadmaps(ctx, fc.Args["limit"].(int), fc.Args["offset"].(int))
 		},
 		nil,
-		ec.marshalNRoadmap2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐRoadmapᚄ,
+		ec.marshalNRoadmap2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐRoadmapᚄ,
 		true,
 		true,
 	)
@@ -1796,6 +1811,8 @@ func (ec *executionContext) fieldContext_Query_roadmaps(ctx context.Context, fie
 			switch field.Name {
 			case "id":
 				return ec.fieldContext_Roadmap_id(ctx, field)
+			case "userId":
+				return ec.fieldContext_Roadmap_userId(ctx, field)
 			case "name":
 				return ec.fieldContext_Roadmap_name(ctx, field)
 			case "description":
@@ -1831,7 +1848,7 @@ func (ec *executionContext) _Query_categories(ctx context.Context, field graphql
 			return ec.Resolvers.Query().Categories(ctx, fc.Args["limit"].(int), fc.Args["offset"].(int))
 		},
 		nil,
-		ec.marshalNCategory2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐCategoryᚄ,
+		ec.marshalNCategory2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐCategoryᚄ,
 		true,
 		true,
 	)
@@ -1886,7 +1903,7 @@ func (ec *executionContext) _Query_tasks(ctx context.Context, field graphql.Coll
 			return ec.Resolvers.Query().Tasks(ctx, fc.Args["limit"].(int), fc.Args["offset"].(int))
 		},
 		nil,
-		ec.marshalNTask2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐTaskᚄ,
+		ec.marshalNTask2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐTaskᚄ,
 		true,
 		true,
 	)
@@ -1945,7 +1962,7 @@ func (ec *executionContext) _Query_dailyTasks(ctx context.Context, field graphql
 			return ec.Resolvers.Query().DailyTasks(ctx, fc.Args["limit"].(int), fc.Args["offset"].(int))
 		},
 		nil,
-		ec.marshalNTask2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐTaskᚄ,
+		ec.marshalNTask2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐTaskᚄ,
 		true,
 		true,
 	)
@@ -2004,7 +2021,7 @@ func (ec *executionContext) _Query_pendingTasks(ctx context.Context, field graph
 			return ec.Resolvers.Query().PendingTasks(ctx, fc.Args["categoryId"].(string), fc.Args["limit"].(int), fc.Args["offset"].(int))
 		},
 		nil,
-		ec.marshalNTask2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐTaskᚄ,
+		ec.marshalNTask2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐTaskᚄ,
 		true,
 		true,
 	)
@@ -2063,7 +2080,7 @@ func (ec *executionContext) _Query_expiredTasks(ctx context.Context, field graph
 			return ec.Resolvers.Query().ExpiredTasks(ctx, fc.Args["limit"].(int), fc.Args["offset"].(int))
 		},
 		nil,
-		ec.marshalNTask2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐTaskᚄ,
+		ec.marshalNTask2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐTaskᚄ,
 		true,
 		true,
 	)
@@ -2248,6 +2265,35 @@ func (ec *executionContext) fieldContext_Roadmap_id(_ context.Context, field gra
 	return fc, nil
 }
 
+func (ec *executionContext) _Roadmap_userId(ctx context.Context, field graphql.CollectedField, obj *model.Roadmap) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Roadmap_userId,
+		func(ctx context.Context) (any, error) {
+			return obj.UserID, nil
+		},
+		nil,
+		ec.marshalNID2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Roadmap_userId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Roadmap",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Roadmap_name(ctx context.Context, field graphql.CollectedField, obj *model.Roadmap) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -2316,7 +2362,7 @@ func (ec *executionContext) _Roadmap_categories(ctx context.Context, field graph
 			return ec.Resolvers.Roadmap().Categories(ctx, obj)
 		},
 		nil,
-		ec.marshalNCategory2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐCategoryᚄ,
+		ec.marshalNCategory2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐCategoryᚄ,
 		true,
 		true,
 	)
@@ -2562,7 +2608,7 @@ func (ec *executionContext) _Task_category(ctx context.Context, field graphql.Co
 			return ec.Resolvers.Task().Category(ctx, obj)
 		},
 		nil,
-		ec.marshalNCategory2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐCategory,
+		ec.marshalNCategory2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐCategory,
 		true,
 		true,
 	)
@@ -4673,6 +4719,11 @@ func (ec *executionContext) _Roadmap(ctx context.Context, sel ast.SelectionSet, 
 			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
+		case "userId":
+			out.Values[i] = ec._Roadmap_userId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
 		case "name":
 			out.Values[i] = ec._Roadmap_name(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -5189,15 +5240,15 @@ func (ec *executionContext) marshalNBoolean2bool(ctx context.Context, sel ast.Se
 	return res
 }
 
-func (ec *executionContext) marshalNCategory2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐCategory(ctx context.Context, sel ast.SelectionSet, v model.Category) graphql.Marshaler {
+func (ec *executionContext) marshalNCategory2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐCategory(ctx context.Context, sel ast.SelectionSet, v model.Category) graphql.Marshaler {
 	return ec._Category(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNCategory2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐCategoryᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Category) graphql.Marshaler {
+func (ec *executionContext) marshalNCategory2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐCategoryᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Category) graphql.Marshaler {
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
 		fc.Result = &v[i]
-		return ec.marshalNCategory2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐCategory(ctx, sel, v[i])
+		return ec.marshalNCategory2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐCategory(ctx, sel, v[i])
 	})
 
 	for _, e := range ret {
@@ -5209,7 +5260,7 @@ func (ec *executionContext) marshalNCategory2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑC�
 	return ret
 }
 
-func (ec *executionContext) marshalNCategory2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐCategory(ctx context.Context, sel ast.SelectionSet, v *model.Category) graphql.Marshaler {
+func (ec *executionContext) marshalNCategory2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐCategory(ctx context.Context, sel ast.SelectionSet, v *model.Category) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
@@ -5251,30 +5302,30 @@ func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.Selecti
 	return res
 }
 
-func (ec *executionContext) unmarshalNNewCategory2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐNewCategory(ctx context.Context, v any) (model.NewCategory, error) {
+func (ec *executionContext) unmarshalNNewCategory2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐNewCategory(ctx context.Context, v any) (model.NewCategory, error) {
 	res, err := ec.unmarshalInputNewCategory(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNNewRoadmap2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐNewRoadmap(ctx context.Context, v any) (model.NewRoadmap, error) {
+func (ec *executionContext) unmarshalNNewRoadmap2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐNewRoadmap(ctx context.Context, v any) (model.NewRoadmap, error) {
 	res, err := ec.unmarshalInputNewRoadmap(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNNewTask2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐNewTask(ctx context.Context, v any) (model.NewTask, error) {
+func (ec *executionContext) unmarshalNNewTask2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐNewTask(ctx context.Context, v any) (model.NewTask, error) {
 	res, err := ec.unmarshalInputNewTask(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNRoadmap2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐRoadmap(ctx context.Context, sel ast.SelectionSet, v model.Roadmap) graphql.Marshaler {
+func (ec *executionContext) marshalNRoadmap2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐRoadmap(ctx context.Context, sel ast.SelectionSet, v model.Roadmap) graphql.Marshaler {
 	return ec._Roadmap(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNRoadmap2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐRoadmapᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Roadmap) graphql.Marshaler {
+func (ec *executionContext) marshalNRoadmap2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐRoadmapᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Roadmap) graphql.Marshaler {
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
 		fc.Result = &v[i]
-		return ec.marshalNRoadmap2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐRoadmap(ctx, sel, v[i])
+		return ec.marshalNRoadmap2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐRoadmap(ctx, sel, v[i])
 	})
 
 	for _, e := range ret {
@@ -5286,7 +5337,7 @@ func (ec *executionContext) marshalNRoadmap2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑC�
 	return ret
 }
 
-func (ec *executionContext) marshalNRoadmap2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐRoadmap(ctx context.Context, sel ast.SelectionSet, v *model.Roadmap) graphql.Marshaler {
+func (ec *executionContext) marshalNRoadmap2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐRoadmap(ctx context.Context, sel ast.SelectionSet, v *model.Roadmap) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
@@ -5312,15 +5363,15 @@ func (ec *executionContext) marshalNString2string(ctx context.Context, sel ast.S
 	return res
 }
 
-func (ec *executionContext) marshalNTask2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐTask(ctx context.Context, sel ast.SelectionSet, v model.Task) graphql.Marshaler {
+func (ec *executionContext) marshalNTask2githubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐTask(ctx context.Context, sel ast.SelectionSet, v model.Task) graphql.Marshaler {
 	return ec._Task(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTask2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐTaskᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Task) graphql.Marshaler {
+func (ec *executionContext) marshalNTask2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐTaskᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Task) graphql.Marshaler {
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
 		fc.Result = &v[i]
-		return ec.marshalNTask2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐTask(ctx, sel, v[i])
+		return ec.marshalNTask2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐTask(ctx, sel, v[i])
 	})
 
 	for _, e := range ret {
@@ -5332,7 +5383,7 @@ func (ec *executionContext) marshalNTask2ᚕᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMi
 	return ret
 }
 
-func (ec *executionContext) marshalNTask2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐTask(ctx context.Context, sel ast.SelectionSet, v *model.Task) graphql.Marshaler {
+func (ec *executionContext) marshalNTask2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐTask(ctx context.Context, sel ast.SelectionSet, v *model.Task) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
@@ -5513,14 +5564,14 @@ func (ec *executionContext) marshalOBoolean2ᚖbool(ctx context.Context, sel ast
 	return res
 }
 
-func (ec *executionContext) marshalOCategory2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐCategory(ctx context.Context, sel ast.SelectionSet, v *model.Category) graphql.Marshaler {
+func (ec *executionContext) marshalOCategory2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐCategory(ctx context.Context, sel ast.SelectionSet, v *model.Category) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
 	return ec._Category(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalORoadmap2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐRoadmap(ctx context.Context, sel ast.SelectionSet, v *model.Roadmap) graphql.Marshaler {
+func (ec *executionContext) marshalORoadmap2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐRoadmap(ctx context.Context, sel ast.SelectionSet, v *model.Roadmap) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -5545,7 +5596,7 @@ func (ec *executionContext) marshalOString2ᚖstring(ctx context.Context, sel as
 	return res
 }
 
-func (ec *executionContext) marshalOTask2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋgraphᚋmodelᚐTask(ctx context.Context, sel ast.SelectionSet, v *model.Task) graphql.Marshaler {
+func (ec *executionContext) marshalOTask2ᚖgithubᚗcomᚋJᚑVᚑSᚑCᚋMindBoxᚋinfraᚋgraphᚋmodelᚐTask(ctx context.Context, sel ast.SelectionSet, v *model.Task) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}

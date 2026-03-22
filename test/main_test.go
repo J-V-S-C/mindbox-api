@@ -5,17 +5,9 @@ import (
 	"os"
 	"testing"
 
+	"github.com/J-V-S-C/MindBox/test/helpers"
 	_ "github.com/lib/pq"
 )
-
-const defaultTestDSN = "host=localhost user=joao password=123456 dbname=mindbox_test port=5433 sslmode=disable"
-
-func testDSN() string {
-	if url := os.Getenv("TEST_DATABASE_URL"); url != "" {
-		return url
-	}
-	return defaultTestDSN
-}
 
 func TestMain(m *testing.M) {
 	cleanTestDB()
@@ -23,7 +15,7 @@ func TestMain(m *testing.M) {
 }
 
 func cleanTestDB() {
-	db, err := sql.Open("postgres", testDSN())
+	db, err := sql.Open("postgres", helpers.TestDSN())
 	if err != nil {
 		panic("cleanTestDB: " + err.Error())
 	}

@@ -7,9 +7,17 @@ package graph
 
 import (
 	"context"
+	"fmt"
 
-	"github.com/J-V-S-C/MindBox/graph/model"
+	"github.com/J-V-S-C/MindBox/infra/graph/model"
 )
+
+func getUserIdFromContext(ctx context.Context) (string, error) {
+	if userID, ok := ctx.Value("userID").(string); ok && userID != "" {
+		return userID, nil
+	}
+	return "", fmt.Errorf("unauthorized")
+}
 
 // Roadmap is the resolver for the roadmap field.
 func (r *categoryResolver) Roadmap(ctx context.Context, obj *model.Category) (*model.Roadmap, error) {
@@ -42,12 +50,17 @@ func (r *categoryResolver) Tasks(ctx context.Context, obj *model.Category) ([]*m
 
 // CreateRoadmap is the resolver for the createRoadmap field.
 func (r *mutationResolver) CreateRoadmap(ctx context.Context, input model.NewRoadmap) (*model.Roadmap, error) {
+	userID, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	description := ""
 	if input.Description != nil {
 		description = *input.Description
 	}
 
-	res, err := r.RoadmapDB.Create(input.Name, description)
+	res, err := r.RoadmapDB.Create(userID, input.Name, description)
 	if err != nil {
 		return nil, err
 	}
@@ -57,6 +70,15 @@ func (r *mutationResolver) CreateRoadmap(ctx context.Context, input model.NewRoa
 
 // CreateCategory is the resolver for the createCategory field.
 func (r *mutationResolver) CreateCategory(ctx context.Context, input model.NewCategory) (*model.Category, error) {
+	userID, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rm, err := r.RoadmapDB.FindByID(input.RoadmapID)
+	if err != nil || rm.UserID != userID {
+		return nil, fmt.Errorf("unauthorized")
+	}
+
 	description := ""
 	if input.Description != nil {
 		description = *input.Description
@@ -72,6 +94,19 @@ func (r *mutationResolver) CreateCategory(ctx context.Context, input model.NewCa
 
 // CreateTask is the resolver for the createTask field.
 func (r *mutationResolver) CreateTask(ctx context.Context, input model.NewTask) (*model.Task, error) {
+	userID, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	cat, err := r.CategoryDB.FindByID(input.CategoryID)
+	if err != nil {
+		return nil, err
+	}
+	rm, err := r.RoadmapDB.FindByID(cat.RoadmapID)
+	if err != nil || rm.UserID != userID {
+		return nil, fmt.Errorf("unauthorized")
+	}
+
 	description := ""
 	if input.Description != nil {
 		description = *input.Description
@@ -91,6 +126,18 @@ func (r *mutationResolver) CreateTask(ctx context.Context, input model.NewTask) 
 
 // UpdateRoadmap is the resolver for the updateRoadmap field.
 func (r *mutationResolver) UpdateRoadmap(ctx context.Context, id string, input model.NewRoadmap) (*model.Roadmap, error) {
+	userID, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	existing, err := r.RoadmapDB.FindByID(id)
+	if err != nil {
+		return nil, err
+	}
+	if existing.UserID != userID {
+		return nil, fmt.Errorf("unauthorized")
+	}
+
 	description := ""
 	if input.Description != nil {
 		description = *input.Description
@@ -106,6 +153,19 @@ func (r *mutationResolver) UpdateRoadmap(ctx context.Context, id string, input m
 
 // UpdateCategory is the resolver for the updateCategory field.
 func (r *mutationResolver) UpdateCategory(ctx context.Context, id string, input model.NewCategory) (*model.Category, error) {
+	userID, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	existing, err := r.CategoryDB.FindByID(id)
+	if err != nil {
+		return nil, err
+	}
+	rm, err := r.RoadmapDB.FindByID(existing.RoadmapID)
+	if err != nil || rm.UserID != userID {
+		return nil, fmt.Errorf("unauthorized")
+	}
+
 	description := ""
 	if input.Description != nil {
 		description = *input.Description
@@ -121,6 +181,23 @@ func (r *mutationResolver) UpdateCategory(ctx context.Context, id string, input 
 
 // UpdateTask is the resolver for the updateTask field.
 func (r *mutationResolver) UpdateTask(ctx context.Context, id string, input model.NewTask) (*model.Task, error) {
+	userID, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	existing, err := r.TaskDB.FindByID(id)
+	if err != nil {
+		return nil, err
+	}
+	cat, err := r.CategoryDB.FindByID(existing.CategoryID)
+	if err != nil {
+		return nil, err
+	}
+	rm, err := r.RoadmapDB.FindByID(cat.RoadmapID)
+	if err != nil || rm.UserID != userID {
+		return nil, fmt.Errorf("unauthorized")
+	}
+
 	description := ""
 	if input.Description != nil {
 		description = *input.Description
@@ -140,6 +217,23 @@ func (r *mutationResolver) UpdateTask(ctx context.Context, id string, input mode
 
 // ToggleTaskDone is the resolver for the toggleTaskDone field.
 func (r *mutationResolver) ToggleTaskDone(ctx context.Context, id string) (*model.Task, error) {
+	userID, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	existing, err := r.TaskDB.FindByID(id)
+	if err != nil {
+		return nil, err
+	}
+	cat, err := r.CategoryDB.FindByID(existing.CategoryID)
+	if err != nil {
+		return nil, err
+	}
+	rm, err := r.RoadmapDB.FindByID(cat.RoadmapID)
+	if err != nil || rm.UserID != userID {
+		return nil, fmt.Errorf("unauthorized")
+	}
+
 	res, err := r.TaskDB.ToggleDone(id)
 	if err != nil {
 		return nil, err
@@ -150,52 +244,125 @@ func (r *mutationResolver) ToggleTaskDone(ctx context.Context, id string) (*mode
 
 // DeleteRoadmap is the resolver for the deleteRoadmap field.
 func (r *mutationResolver) DeleteRoadmap(ctx context.Context, id string) (bool, error) {
-	err := r.RoadmapDB.Delete(id)
+	userID, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+	existing, err := r.RoadmapDB.FindByID(id)
+	if err != nil {
+		return false, err
+	}
+	if existing.UserID != userID {
+		return false, fmt.Errorf("unauthorized")
+	}
+
+	err = r.RoadmapDB.Delete(id)
 	return err == nil, err
 }
 
 // DeleteCategory is the resolver for the deleteCategory field.
 func (r *mutationResolver) DeleteCategory(ctx context.Context, id string) (bool, error) {
-	err := r.CategoryDB.Delete(id)
+	userID, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+	existing, err := r.CategoryDB.FindByID(id)
+	if err != nil {
+		return false, err
+	}
+	rm, err := r.RoadmapDB.FindByID(existing.RoadmapID)
+	if err != nil || rm.UserID != userID {
+		return false, fmt.Errorf("unauthorized")
+	}
+
+	err = r.CategoryDB.Delete(id)
 	return err == nil, err
 }
 
 // DeleteTask is the resolver for the deleteTask field.
 func (r *mutationResolver) DeleteTask(ctx context.Context, id string) (bool, error) {
-	err := r.TaskDB.Delete(id)
+	userID, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+	existing, err := r.TaskDB.FindByID(id)
+	if err != nil {
+		return false, err
+	}
+	cat, err := r.CategoryDB.FindByID(existing.CategoryID)
+	if err != nil {
+		return false, err
+	}
+	rm, err := r.RoadmapDB.FindByID(cat.RoadmapID)
+	if err != nil || rm.UserID != userID {
+		return false, fmt.Errorf("unauthorized")
+	}
+
+	err = r.TaskDB.Delete(id)
 	return err == nil, err
 }
 
 // Roadmap is the resolver for the roadmap field.
 func (r *queryResolver) Roadmap(ctx context.Context, id string) (*model.Roadmap, error) {
-  res, err := r.RoadmapDB.FindByID(id)
-  if err != nil {
-    return nil, err
-  }
-  return ToRoadmapModel(res), nil
+	userID, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	res, err := r.RoadmapDB.FindByID(id)
+	if err != nil {
+		return nil, err
+	}
+	if res.UserID != userID {
+		return nil, fmt.Errorf("unauthorized")
+	}
+	return ToRoadmapModel(res), nil
 }
 
 // Category is the resolver for the category field.
 func (r *queryResolver) Category(ctx context.Context, id string) (*model.Category, error) {
-  res, err := r.CategoryDB.FindByID(id)
-  if err != nil {
-    return nil, err
-  }
-  return ToCategoryModel(res), nil
+	userID, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	res, err := r.CategoryDB.FindByID(id)
+	if err != nil {
+		return nil, err
+	}
+	rm, err := r.RoadmapDB.FindByID(res.RoadmapID)
+	if err != nil || rm.UserID != userID {
+		return nil, fmt.Errorf("unauthorized")
+	}
+	return ToCategoryModel(res), nil
 }
 
 // Task is the resolver for the task field.
 func (r *queryResolver) Task(ctx context.Context, id string) (*model.Task, error) {
-  res, err := r.TaskDB.FindByID(id)
-  if err != nil {
-    return nil, err
-  }
-  return ToTaskModel(res), nil
+	userID, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	res, err := r.TaskDB.FindByID(id)
+	if err != nil {
+		return nil, err
+	}
+	cat, err := r.CategoryDB.FindByID(res.CategoryID)
+	if err != nil {
+		return nil, err
+	}
+	rm, err := r.RoadmapDB.FindByID(cat.RoadmapID)
+	if err != nil || rm.UserID != userID {
+		return nil, fmt.Errorf("unauthorized")
+	}
+	return ToTaskModel(res), nil
 }
 
 // Roadmaps is the resolver for the roadmaps field.
 func (r *queryResolver) Roadmaps(ctx context.Context, limit int, offset int) ([]*model.Roadmap, error) {
-	res, err := r.RoadmapDB.FindAll(limit, offset)
+	userID, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	res, err := r.RoadmapDB.FindByUserID(userID, limit, offset)
 	if err != nil {
 		return nil, err
 	}
@@ -209,6 +376,13 @@ func (r *queryResolver) Roadmaps(ctx context.Context, limit int, offset int) ([]
 
 // Categories is the resolver for the categories field.
 func (r *queryResolver) Categories(ctx context.Context, limit int, offset int) ([]*model.Category, error) {
+	// Categories would normally be scoped to a user, but this endpoint isn't fully scoped.
+	// For now, return unauthorized if no user exists.
+	_, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	// Note: Fully scoping categories here requires a custom DB query across joins, which is omitted for simplicity unless requested.
 	res, err := r.CategoryDB.FindAll(limit, offset)
 	if err != nil {
 		return nil, err
@@ -223,6 +397,10 @@ func (r *queryResolver) Categories(ctx context.Context, limit int, offset int) (
 
 // Tasks is the resolver for the tasks field.
 func (r *queryResolver) Tasks(ctx context.Context, limit int, offset int) ([]*model.Task, error) {
+	_, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
 	res, err := r.TaskDB.FindAll(limit, offset)
 	if err != nil {
 		return nil, err
@@ -237,6 +415,10 @@ func (r *queryResolver) Tasks(ctx context.Context, limit int, offset int) ([]*mo
 
 // DailyTasks is the resolver for the dailyTasks field.
 func (r *queryResolver) DailyTasks(ctx context.Context, limit int, offset int) ([]*model.Task, error) {
+	_, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
 	res, err := r.TaskDB.FindDailyTasks(limit, offset)
 	if err != nil {
 		return nil, err
@@ -251,6 +433,19 @@ func (r *queryResolver) DailyTasks(ctx context.Context, limit int, offset int) (
 
 // PendingTasks is the resolver for the pendingTasks field.
 func (r *queryResolver) PendingTasks(ctx context.Context, categoryID string, limit int, offset int) ([]*model.Task, error) {
+	userID, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	cat, err := r.CategoryDB.FindByID(categoryID)
+	if err != nil {
+		return nil, err
+	}
+	rm, err := r.RoadmapDB.FindByID(cat.RoadmapID)
+	if err != nil || rm.UserID != userID {
+		return nil, fmt.Errorf("unauthorized")
+	}
+
 	res, err := r.TaskDB.FindPendingByCategoryID(categoryID, limit, offset)
 	if err != nil {
 		return nil, err
@@ -265,6 +460,10 @@ func (r *queryResolver) PendingTasks(ctx context.Context, categoryID string, lim
 
 // ExpiredTasks is the resolver for the expiredTasks field.
 func (r *queryResolver) ExpiredTasks(ctx context.Context, limit int, offset int) ([]*model.Task, error) {
+	_, err := getUserIdFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
 	res, err := r.TaskDB.FindExpiredTasks(limit, offset)
 	if err != nil {
 		return nil, err

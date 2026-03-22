@@ -17,9 +17,6 @@ type UserController struct {
 func NewUserController(userDB *database.UserRepository) *UserController {
 	return &UserController{userDB: userDB}
 }
-
-// ── DTOs ──────────────────────────────────────────────────────────────────────
-
 type CreateUserInput struct {
 	Name     string `json:"name"     binding:"required"`
 	Email    string `json:"email"    binding:"required,email"`
@@ -35,10 +32,6 @@ type LoginInput struct {
 	Email    string `json:"email"    binding:"required,email"`
 	Password string `json:"password" binding:"required"`
 }
-
-// ── Handlers ──────────────────────────────────────────────────────────────────
-
-// GET /users
 func (c *UserController) GetAllUsers(ctx *gin.Context) {
 	limit, err := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
 	if err != nil {
@@ -69,7 +62,6 @@ func (c *UserController) GetAllUsers(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, result)
 }
 
-// GET /users/:id
 func (c *UserController) GetUser(ctx *gin.Context) {
 	id := ctx.Param("id")
 
@@ -86,7 +78,6 @@ func (c *UserController) GetUser(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"id": user.ID, "name": user.Name, "email": user.Email})
 }
 
-// POST /users/register
 func (c *UserController) CreateUser(ctx *gin.Context) {
 	var input CreateUserInput
 	if err := ctx.ShouldBindJSON(&input); err != nil {
@@ -129,7 +120,6 @@ func (c *UserController) CreateUser(ctx *gin.Context) {
 	})
 }
 
-// POST /users/login
 func (c *UserController) Login(ctx *gin.Context) {
 	var input LoginInput
 	if err := ctx.ShouldBindJSON(&input); err != nil {
@@ -158,7 +148,6 @@ func (c *UserController) Login(ctx *gin.Context) {
 	})
 }
 
-// PUT /users/:id
 func (c *UserController) UpdateUser(ctx *gin.Context) {
 	id := ctx.Param("id")
 
@@ -187,7 +176,6 @@ func (c *UserController) UpdateUser(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"id": updated.ID, "name": updated.Name, "email": updated.Email})
 }
 
-// DELETE /users/:id
 func (c *UserController) DeleteUser(ctx *gin.Context) {
 	id := ctx.Param("id")
 

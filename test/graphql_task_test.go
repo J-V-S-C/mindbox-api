@@ -1,99 +1,92 @@
 package e2e_test
 
 import (
-	"bytes"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/J-V-S-C/MindBox/infra/http/routes"
+	"github.com/J-V-S-C/MindBox/internal/database"
 	"github.com/J-V-S-C/MindBox/test/helpers"
+	"github.com/gin-gonic/gin"
 )
 
-func createCategoryForTask(t *testing.T) string {
-	t.Helper()
-	r := helpers.SetupTestRouter()
+func TestE2E_GraphQLTasks(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	db := database.ConnectWithDSN(helpers.TestDSN())
+	defer db.Close()
+	
+	router := routes.SetupRouter(db)
+	userA := helpers.EnsureTestUser(db)
+	userB := helpers.EnsureSecondTestUser(db)
 
-	// 1. Roadmap
-	rmBody := `{"query":"mutation { createRoadmap(input: {name: \"Roadmap para Task\"}) { id } }"}`
-	req, _ := http.NewRequest("POST", "/query", bytes.NewBufferString(rmBody))
-	req.Header.Set("Content-Type", "application/json")
-	w := httptest.NewRecorder()
-	r.ServeHTTP(w, req)
-	resp := w.Body.String()
-	start := strings.Index(resp, `"id":"`) + 6
-	end := strings.Index(resp[start:], `"`) + start
-	if start < 6 || end <= start {
-		t.Fatal("não extraiu roadmapId: " + resp)
-	}
-	roadmapID := resp[start:end]
+	var roadmapID string
+	var categoryID string
+	var taskID string
 
-	// 2. Category
-	catBody := `{"query":"mutation { createCategory(input: {name: \"Cat Task\", lifetime: \"7d\", roadmapId: \"` + roadmapID + `\"}) { id } }"}`
-	req2, _ := http.NewRequest("POST", "/query", bytes.NewBufferString(catBody))
-	req2.Header.Set("Content-Type", "application/json")
-	w2 := httptest.NewRecorder()
-	r.ServeHTTP(w2, req2)
-	resp2 := w2.Body.String()
-	start2 := strings.Index(resp2, `"id":"`) + 6
-	end2 := strings.Index(resp2[start2:], `"`) + start2
-	if start2 < 6 || end2 <= start2 {
-		t.Fatal("não extraiu categoryId: " + resp2)
-	}
-	return resp2[start2:end2]
-}
+	t.Run("setup roadmap for task tests", func(t *testing.T) {
+		req := helpers.GraphQLRequest{
+			UserID: userA,
+			Query:  `mutation { createRoadmap(input: {name: \"Roadmap para Task\"}) { id } }`,
+		}
+		w := helpers.GraphQLPost(t, router, req)
+		body := w.Body.String()
+		start := strings.Index(body, `"id":"`) + 6
+		roadmapID = body[start : strings.Index(body[start:], `"`) + start]
+	})
 
-func TestE2E_GraphQL_CreateTask(t *testing.T) {
-	categoryID := createCategoryForTask(t)
+	t.Run("setup category for task tests", func(t *testing.T) {
+		req := helpers.GraphQLRequest{
+			UserID: userA,
+			Query:  `mutation { createCategory(input: {name: \"Cat Task\", lifetime: \"7d\", roadmapId: \"` + roadmapID + `\"}) { id } }`,
+		}
+		w := helpers.GraphQLPost(t, router, req)
+		body := w.Body.String()
+		start := strings.Index(body, `"id":"`) + 6
+		categoryID = body[start : strings.Index(body[start:], `"`) + start]
+	})
 
-	r := helpers.SetupTestRouter()
-	query := `{"query":"mutation { createTask(input: {name: \"Implementar API\", isDaily: false, categoryId: \"` + categoryID + `\"}) { id name done } }"}`
-	req, _ := http.NewRequest("POST", "/query", bytes.NewBufferString(query))
-	req.Header.Set("Content-Type", "application/json")
-	w := httptest.NewRecorder()
-	r.ServeHTTP(w, req)
+	t.Run("should create task", func(t *testing.T) {
+		req := helpers.GraphQLRequest{
+			UserID: userA,
+			Query:  `mutation { createTask(input: {name: \"Implementar API\", isDaily: false, categoryId: \"` + categoryID + `\"}) { id name done } }`,
+		}
+		w := helpers.GraphQLPost(t, router, req)
 
-	if w.Code != http.StatusOK {
-		t.Fatalf("esperava 200, recebeu %d", w.Code)
-	}
-	if strings.Contains(w.Body.String(), "errors") {
-		t.Fatalf("GraphQL retornou erros: %s", w.Body.String())
-	}
-	if !strings.Contains(w.Body.String(), "Implementar API") {
-		t.Fatalf("task não retornada: %s", w.Body.String())
-	}
-}
+		body := w.Body.String()
+		if w.Code != http.StatusOK || strings.Contains(body, "errors") {
+			t.Fatalf("failed: %s", body)
+		}
+		if !strings.Contains(body, "Implementar API") {
+			t.Fatalf("task não retornada: %s", body)
+		}
+		start := strings.Index(body, `"id":"`) + 6
+		taskID = body[start : strings.Index(body[start:], `"`) + start]
+	})
 
-func TestE2E_GraphQL_ToggleTaskDone(t *testing.T) {
-	categoryID := createCategoryForTask(t)
+	t.Run("should toggle task done", func(t *testing.T) {
+		req := helpers.GraphQLRequest{
+			UserID: userA,
+			Query:  `mutation { toggleTaskDone(id: \"` + taskID + `\") { id done } }`,
+		}
+		w := helpers.GraphQLPost(t, router, req)
+		body := w.Body.String()
 
-	r := helpers.SetupTestRouter()
+		if w.Code != http.StatusOK || strings.Contains(body, "errors") {
+			t.Fatalf("toggle error: %s", body)
+		}
+	})
 
-	// 1. Cria a Task
-	createBody := `{"query":"mutation { createTask(input: {name: \"Daily Habit\", isDaily: true, categoryId: \"` + categoryID + `\"}) { id } }"}`
-	req, _ := http.NewRequest("POST", "/query", bytes.NewBufferString(createBody))
-	req.Header.Set("Content-Type", "application/json")
-	w := httptest.NewRecorder()
-	r.ServeHTTP(w, req)
-	resp := w.Body.String()
-	start := strings.Index(resp, `"id":"`) + 6
-	end := strings.Index(resp[start:], `"`) + start
-	if start < 6 || end <= start {
-		t.Fatal("não extraiu taskId: " + resp)
-	}
-	taskID := resp[start:end]
+	t.Run("should block user B from modifying user A's task", func(t *testing.T) {
+		req := helpers.GraphQLRequest{
+			UserID: userB,
+			Query:  `mutation { toggleTaskDone(id: \"` + taskID + `\") { id done } }`,
+		}
+		w := helpers.GraphQLPost(t, router, req)
+		body := w.Body.String()
 
-	// 2. Toggle Done
-	toggleBody := `{"query":"mutation { toggleTaskDone(id: \"` + taskID + `\") { id done } }"}`
-	req2, _ := http.NewRequest("POST", "/query", bytes.NewBufferString(toggleBody))
-	req2.Header.Set("Content-Type", "application/json")
-	w2 := httptest.NewRecorder()
-	r.ServeHTTP(w2, req2)
-
-	if w2.Code != http.StatusOK {
-		t.Fatalf("esperava 200 no toggle, recebeu %d", w2.Code)
-	}
-	if strings.Contains(w2.Body.String(), "errors") {
-		t.Fatalf("GraphQL retornou erros no toggle: %s", w2.Body.String())
-	}
+		if !strings.Contains(body, "unauthorized") {
+			t.Fatalf("expected unauthorized error for User B, got %s", body)
+		}
+	})
 }

@@ -1,7 +1,8 @@
 package entity
 
 type Roadmap struct {
-	ID string
-	Name string
+	ID          string
+	UserID      string
+	Name        string
 	Description string
 }

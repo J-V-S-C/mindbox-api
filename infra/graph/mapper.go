@@ -1,7 +1,7 @@
 package graph
 
 import (
-	"github.com/J-V-S-C/MindBox/graph/model"
+	"github.com/J-V-S-C/MindBox/infra/graph/model"
 	entity "github.com/J-V-S-C/MindBox/internal/entities"
 )
 
@@ -29,6 +29,7 @@ func ToCategoryModel(c entity.Category) *model.Category {
 func ToRoadmapModel(r entity.Roadmap) *model.Roadmap {
 	return &model.Roadmap{
 		ID:          r.ID,
+		UserID:      r.UserID,
 		Name:        r.Name,
 		Description: &r.Description,
 	}
