@@ -1,0 +1,47 @@
+name: Deploy to GHCR
+
+on:
+  push:
+    branches:
+      - main # O fluxo roda sempre que você envia código para a main
+
+env:
+  REGISTRY: ghcr.io
+  # O GitHub converte isso magicamente para "SeuUsuario/NomeDoRepo" (ex: J-V-S-C/MindBox)
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  build_e_publicar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # Dá permissão pro GitHub subir a imagem no GHCR dele mesmo
+
+    steps:
+      # 1. Pega seu código atual
+      - name: Fazer Checkout do Repositório
+        uses: actions/checkout@v4
+
+      # 2. Faz o login automático no Docker embutido do GitHub
+      - name: Logar no GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }} # O Próprio GitHub fornece esse token de segurança automático, vc não precisa criar!!
+
+      # 3. Extrai as nomenclaturas corretas (A imagem vai se chamar 'main' em vez de 'latest')
+      - name: Configurar Nomes das Tags Docker
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+
+      # 4. A mágica acontece! Action de Build oficial: constrói aquele seu Dockerfile Multi-stage (gastando a RAM do GitHub) e faz o push pra sua conta
+      - name: Build and Push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
