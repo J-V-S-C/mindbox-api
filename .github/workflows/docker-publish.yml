@@ -22,6 +22,15 @@ jobs:
       - name: Fazer Checkout do Repositório
         uses: actions/checkout@v4
 
+      # 1.1 Configura o Go e executa a sua suíte de testes E2E usando o Makefile
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.x'
+
+      - name: Validar Testes (Make)
+        run: make test
+
       # 2. Faz o login automático no Docker embutido do GitHub
       - name: Logar no GitHub Container Registry
         uses: docker/login-action@v3
