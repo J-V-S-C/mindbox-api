@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/J-V-S-C/MindBox/internal/utils"
 )
 
 type GraphQLRequest struct {
@@ -21,7 +23,8 @@ func GraphQLPost(t *testing.T, router http.Handler, req GraphQLRequest) *httptes
 	httpReq.Header.Set("Content-Type", "application/json")
 	
 	if req.UserID != "" {
-		httpReq.Header.Set("X-User-Id", req.UserID)
+		token, _ := utils.GenerateJWT(req.UserID)
+		httpReq.Header.Set("Authorization", "Bearer "+token)
 	}
 	
 	w := httptest.NewRecorder()

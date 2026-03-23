@@ -92,6 +92,12 @@ func TestE2E_UserREST(t *testing.T) {
 		if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "Login realizado com sucesso") {
 			t.Fatalf("login falhou, Status %d: %s", w.Code, w.Body.String())
 		}
+
+		var result map[string]interface{}
+		json.Unmarshal(w.Body.Bytes(), &result)
+		if result["access_token"] == nil || result["access_token"] == "" {
+			t.Fatalf("o token JWT 'access_token' esperado pelo Next.js não foi retornado")
+		}
 	})
 
 	t.Run("should reject incorrect password", func(t *testing.T) {

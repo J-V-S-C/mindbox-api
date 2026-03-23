@@ -8,9 +8,10 @@ services:
       POSTGRES_DB: ${DB_NAME}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
-      interval: 1s
-      timeout: 15s
-      retries: 5
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
     ports:
       - "5432:5432"
     volumes:
@@ -58,13 +59,13 @@ services:
       - mindbox-net
 
   caddy:
-    build:
-      context: .
-      dockerfile: Dockerfile.caddy
+    image: caddy:latest
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
+    environment:
+      - PORT=${PORT} # Passa a variável para dentro do container
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile
       - caddy_data:/data

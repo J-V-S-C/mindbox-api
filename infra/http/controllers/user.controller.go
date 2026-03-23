@@ -6,6 +6,7 @@ import (
 
 	"github.com/J-V-S-C/MindBox/internal/database"
 	entity "github.com/J-V-S-C/MindBox/internal/entities"
+	"github.com/J-V-S-C/MindBox/internal/utils"
 	"github.com/gin-gonic/gin"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -142,8 +143,15 @@ func (c *UserController) Login(ctx *gin.Context) {
 		return
 	}
 
+	token, err := utils.GenerateJWT(user.ID)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Falha ao gerar token"})
+		return
+	}
+
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Login realizado com sucesso",
+		"access_token": token,
 		"user":    gin.H{"id": user.ID, "name": user.Name, "email": user.Email},
 	})
 }

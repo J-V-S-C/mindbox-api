@@ -25,3 +25,4 @@ pgdata/
 
 # Binários de testes
 *.test
+copy-files-content.sh 

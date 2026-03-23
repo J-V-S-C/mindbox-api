@@ -3,5 +3,5 @@ mindbox-api.ns2.chickenkiller.com {
         on_demand
     }
 
-    reverse_proxy api:${PORT}
+    reverse_proxy api:{$PORT}
 }

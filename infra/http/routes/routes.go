@@ -2,8 +2,6 @@ package routes
 
 import (
 	"database/sql"
-	"net/http"
-	"strings"
 
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/handler/extension"
@@ -18,25 +16,6 @@ import (
 	"github.com/vektah/gqlparser/v2/ast"
 )
 
-func ginCorsMiddleware() gin.HandlerFunc {
-	return func(c *gin.Context) {
-		origin := c.Request.Header.Get("Origin")
-
-		if strings.HasSuffix(origin, ".vercel.app") || origin == "http://localhost:3000" {
-			c.Writer.Header().Set("Access-Control-Allow-Origin", origin)
-		}
-
-		c.Writer.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
-
-		if c.Request.Method == http.MethodOptions {
-			c.AbortWithStatus(http.StatusOK)
-			return
-		}
-
-		c.Next()
-	}
-}
 
 func RegisterUserRoutes(router *gin.Engine, db *sql.DB) {
 	userRepo := database.NewUserRepository(db)
@@ -82,7 +61,7 @@ func SetupRouter(db *sql.DB) *gin.Engine {
 	})
 
 	r := gin.Default()
-	r.Use(ginCorsMiddleware())
+	r.Use(middlewares.GinCorsMiddleware())
 
 	RegisterUserRoutes(r, db)
 
