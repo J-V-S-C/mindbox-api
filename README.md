@@ -115,20 +115,21 @@ Encapsulates persistence logic.
 
 # Tech Stack
 
-Backend
-
-- Go
-- gqlgen
+**Backend**
+- Go (gqlgen)
 - PostgreSQL
 
-Infrastructure
-
-- Docker
-- Docker Compose
+**Infrastructure**
+- Docker & Docker Compose
 - golang-migrate
+- GitHub Actions (CI/CD Pipeline)
+- GitHub Container Registry (GHCR)
 
-API
+**Security**
+- JSON Web Tokens (JWT) Bearer Auth
+- Contextual Data Ownership Bounds
 
+**API**
 - GraphQL
 
 ---
@@ -259,40 +260,62 @@ mutation {
 }
 ```
 
-Running the Project
-Requirements
+# Running the Project
 
-Docker
+## Development & Testing (BDD)
 
-Docker Compose
-
-Environment Variables
-
-Create a .env file in the project root:
+A `Makefile` is provided to streamline the integration testing flow without polluting the local namespace.
+To automatically spin up a test database, run migrations, and execute the tests (ignoring Go cache):
 
 ```bash
-PORT=8080
+make test
+```
 
+To clean up resources and tear down the database container after testing:
+```bash
+make test-down
+```
+
+## Local Execution
+
+Create a `.env` file in the project root:
+
+```env
+PORT=8080
 DB_HOST=db
 DB_PORT=5432
 DB_USER=postgres
 DB_PASSWORD=postgres
 DB_NAME=mindbox
-
+JWT_SECRET=super-secret-mindbox-key
 ```
 
-Start the Services
+Start the services locally:
 
 ```bash
 docker-compose up --build
 ```
+This will start the PostgreSQL database, migration service, and API.
 
-This will start:
+## VPS Deployment (Automated GHCR)
 
-- PostgreSQL database
-- migration service
-- GraphQL API server
-- GraphQL Playground
+MindBox uses GitHub Actions for CI/CD. Pushing to the `main` branch automatically provisions a test environment, builds the Docker image natively, and pushes it to GHCR.
+
+On your VPS, you completely bypass the Go compilation step. Create a `docker-compose.yml`:
+
+```yaml
+services:
+  api:
+    image: ghcr.io/<your-github-user>/mindbox-api:main
+    ports:
+      - "8080:8080"
+```
+
+Then easily spin everything up in milliseconds:
+
+```bash
+docker compose pull && docker compose up -d
+```
 
 After startup the playground is available at:
 
